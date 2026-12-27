@@ -263,18 +263,38 @@ def _row_to_backfill_entry(row: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def export_catalog(cfg: AppConfig, output_path: Path | None = None) -> tuple[Path, int]:
-    """Export all tracked evaluated repositories into miniapp/catalog.json atomically."""
+    """Export all tracked evaluated repositories into miniapp/catalog.json atomically.
+
+    Preserves previously exported items from an existing catalog.json so cloud runs
+    never lose history even when actions/cache is cold or evicted.
+    """
     dest = Path(output_path) if output_path else cfg.catalog_path
     dest.parent.mkdir(parents=True, exist_ok=True)
+
+    merged: dict[str, dict[str, Any]] = {}
+    if dest.exists():
+        try:
+            prev_payload = json.loads(dest.read_text(encoding="utf-8"))
+            for old_item in prev_payload.get("items") or []:
+                fn = str(old_item.get("full_name") or "").strip()
+                if fn:
+                    merged[fn] = old_item
+        except (OSError, json.JSONDecodeError):
+            pass
 
     with Database(cfg.db_path) as db:
         rows = db.get_catalog_rows()
 
-    items: list[dict[str, Any]] = []
     for row in rows:
         entry = _row_to_backfill_entry(row)
-        if entry:
-            items.append(entry)
+        if entry and entry.get("full_name"):
+            merged[entry["full_name"]] = entry
+
+    items = sorted(
+        merged.values(),
+        key=lambda x: (float(x.get("score") or 0.0), int(x.get("stars") or 0)),
+        reverse=True,
+    )
 
     payload = {
         "schema_version": 2,
