@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#040709">
+  <title>مختبر الفاروق // ALFAROUK CYBER LAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <!-- Subtle Cyber Lab Grid & Scanline Layer -->
+  <div class="cyber-grid" aria-hidden="true"></div>
+  <div class="cyber-scanlines" aria-hidden="true"></div>
+  <div class="cyber-glow" aria-hidden="true"></div>
+
+  <header class="lab-header">
+    <!-- Top Tactical Telemetry Strip -->
+    <div class="telemetry-strip" dir="ltr">
+      <span class="tele-live"><span class="pulse-dot"></span> SEC-LAB // ONLINE</span>
+      <span class="tele-sync" id="syncStamp">SYNC: --</span>
+    </div>
+
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <span>⟨/⟩</span>
+        </div>
+        <div>
+          <h1 id="brandTitle">مختبر الفاروق</h1>
+          <p class="subtitle" id="headerMeta">جاري تهيئة قاعدة الأهداف…</p>
+        </div>
+      </div>
+      <div class="hud-counter" dir="ltr">
+        <span class="hud-label">TARGETS</span>
+        <span class="hud-value" id="totalBadge">00</span>
+      </div>
+    </div>
+
+    <div class="terminal-search">
+      <span class="prompt-glyph" dir="ltr" aria-hidden="true">$&gt;</span>
+      <input
+        id="searchInput"
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        placeholder="استعلام: rust, osint, explorer, mcp, task…"
+      >
+      <button id="clearSearch" class="clear-btn hidden" type="button" aria-label="مسح">CLR</button>
+    </div>
+
+    <nav class="chips-row" id="trackChips" aria-label="المسارات"></nav>
+
+    <div class="controls-row">
+      <div class="sort-group" role="group" aria-label="الترتيب">
+        <button class="t-pill active" data-sort="score" type="button">الأعلى</button>
+        <button class="t-pill" data-sort="recent" type="button">الأحدث</button>
+        <button class="t-pill" data-sort="velocity" type="button">الأسرع</button>
+      </div>
+      <div class="filter-group" role="group" aria-label="عدسات الرصد">
+        <button class="t-pill gem-toggle" id="filterGems" type="button">💎 مدفونة</button>
+        <button class="t-pill legend-toggle" id="filterLegendary" type="button">🔥 أسطوري</button>
+        <button class="t-pill green-toggle" id="filterGreen" type="button">🟢 نظيف</button>
+        <button class="t-pill win-toggle" id="filterWindows" type="button">🪟 ويندوز</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="feed" id="cardsGrid"></main>
+
+  <div class="empty-state hidden" id="emptyState">
+    <div class="empty-code" dir="ltr">[ 0 RESULTS FOUND ]</div>
+    <h2 id="emptyTitle">لا توجد أهداف مطابقة للاستعلام</h2>
+    <p id="emptyDesc">جرّب مسح الفلاتر أو البحث بكلمة أخرى.</p>
+    <button class="reset-btn" id="resetFiltersBtn" type="button">إعادة ضبط الرادار</button>
+  </div>
+
+  <!-- Tactical Slide-Up Inspection Drawer -->
+  <div class="sheet-backdrop hidden" id="sheetBackdrop" aria-hidden="true"></div>
+  <section class="detail-sheet hidden" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+    <div class="sheet-handle-wrap" id="sheetHandle">
+      <div class="sheet-handle"></div>
+    </div>
+    <div class="sheet-scroll" id="sheetContent"></div>
+    <footer class="sheet-actions" id="sheetActions"></footer>
+  </section>
+
+  <!-- Floating HUD Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

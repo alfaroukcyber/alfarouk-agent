@@ -1,0 +1,105 @@
+# إعدادات وكيل الفاروق (Alfarouk Agent — Cyber Lab Edition)
+agent:
+  name: "مختبر الفاروق"
+  max_daily_digest: 9           # عدد المشاريع في التقرير اليومي (في رسالة ملخص واحدة + المكتبة)
+  max_per_track: 3              # حد أقصى لكل مسار لضمان التنوع بين المسارات الـ 3
+  max_candidates_to_audit: 20   # عدد المرشحين الذين يخضعون لفحص الكود العميق
+  max_candidates_to_eval: 16    # عدد المرشحين الذين يرسلهم الوكيل للذكاء الاصطناعي
+  min_score_to_send: 6.5        # أقل تقييم (من 10) لقبول المشروع في التقرير
+  report_cooldown_days: 30      # لا يُعاد إرسال نفس المشروع خلال 30 يوماً
+  re_alert_star_jump_pct: 50    # إلا إذا قفزت نجومه بهذه النسبة على الأقل
+  re_alert_min_star_jump: 200   # وبفارق 200 نجمة على الأقل
+  digest_style: "auto"          # auto (ملخص + زر المكتبة إذا ضُبط MINIAPP_URL، وإلا كروت) | summary | cards
+  db_path: "data/alfarouk.db"
+  reports_dir: "reports"
+  catalog_path: "miniapp/catalog.json"
+
+filters:
+  min_stars: 25                 # يسمح بصيد الجواهر المدفونة مبكراً
+  min_repo_size_kb: 80          # تجاهل المستودعات شبه الفارغة (فقط README)
+  hype_star_threshold: 250      # عند تجاوز هذا العدد نتحقق من نسبة الـ Forks
+  min_fork_ratio_for_hype: 0.02 # أقل من 2% forks مع نجوم عالية يُعد مؤشر ضجة/مشكوك
+  max_per_query: 12
+  recent_days_new: 30           # نافذة المشاريع الجديدة السريعة الصعود
+  recent_days_active: 14        # نافذة المشاريع النشطة حديثاً
+  max_age_days_active: 365      # نافذة حتى سنة لصيد الأدوات العميقة والمدفونة
+  excluded_name_keywords:
+    - "awesome"
+    - "cheatsheet"
+    - "cheat-sheet"
+    - "roadmap"
+    - "interview"
+    - "dotfiles"
+    - "tutorial"
+    - "course"
+    - "boilerplate"
+    - "starter-kit"
+    - "leetcode"
+    - "books"
+    - "prompts"
+    - "free-api"
+  excluded_desc_keywords:
+    - "curated list"
+    - "awesome list"
+    - "collection of links"
+    - "interview questions"
+    - "cheat sheet"
+    - "free courses"
+    - "my dotfiles"
+    - "crack"
+    - "keygen"
+    - "pirated"
+  excluded_topics:
+    - "awesome"
+    - "awesome-list"
+    - "cheatsheet"
+    - "dotfiles"
+    - "tutorial"
+    - "interview-preparation"
+    - "course"
+
+# حدود فحص الكود الثابت وتجميع السياق
+auditor:
+  max_tree_entries: 1500
+  max_files_to_fetch: 16
+  max_single_file_chars: 14000
+  max_readme_chars: 9000
+  max_code_bundle_chars: 24000
+  max_issues_to_fetch: 20
+
+# المسارات الثلاثة الأسطورية — كل مسار يحتوي:
+# 1) صيد الأقوى والأسطوري (Breakouts / Titans)
+# 2) صيد الجواهر المدفونة (Hidden Gems: 25..900 نجمة ونشاط حقيقي قبل الانفجار!)
+tracks:
+  windows_arsenal:
+    label: "ترسانة ويندوز والمطورين"
+    description: "دمج بدائل ويندوز السريعة والحديثة (Rust/GPUI/Zig/C++/Tauri/Go مثل Argus و rustyfiles و smooth) مع أقوى أدوات المطورين والنظام والتيرمنال ومراقبة العتاد والشبكة."
+    queries:
+      # الأقوى / الأسطوري
+      - 'windows language:Rust created:>={new_date} stars:>={min_stars}'
+      - 'topic:windows topic:rust pushed:>={active_date} created:>={active_max_age} stars:>=150'
+      # الجواهر المدفونة
+      - 'windows ("file explorer" OR "task manager" OR "taskbar" OR "launcher" OR "disk" OR "network") language:Rust pushed:>={active_date} stars:25..900'
+      - 'windows (gpui OR win32 OR tauri OR zig) pushed:>={active_date} created:>={active_max_age} stars:25..800'
+
+  ai_agents:
+    label: "ذكاء اصطناعي ووكلاء عمليون"
+    description: "وكلاء برمجة وأتمتة حقيقيون، خوادم MCP عملية، وأدوات LLM محلية بدون wrappers فارغة."
+    queries:
+      # الأقوى / الأسطوري
+      - 'topic:ai-agent created:>={new_date} stars:>={min_stars_ai}'
+      - 'topic:mcp pushed:>={active_date} created:>={active_max_age} stars:>=200'
+      # الجواهر المدفونة
+      - 'topic:mcp (language:Rust OR language:Go OR language:Python) pushed:>={active_date} stars:30..900'
+      - '("local llm" OR "coding agent" OR "ai agent") language:Rust pushed:>={active_date} stars:25..1000'
+
+  cybersecurity:
+    label: "الأمن السيبراني"
+    description: "أدوات استطلاع، فحص شبكة، هندسة عكسية، تحليل برمجيات خبيثة، خصوصية، وأمن هجومي/دفاعي حقيقية."
+    queries:
+      # الأقوى / الأسطوري
+      - 'topic:cybersecurity created:>={new_date} stars:>={min_stars}'
+      - 'topic:osint pushed:>={active_date} created:>={active_max_age} stars:>=150'
+      # الجواهر المدفونة
+      - '(topic:reverse-engineering OR topic:malware-analysis OR topic:forensics OR topic:pentesting) pushed:>={active_date} stars:25..900'
+      - '(topic:security-tools OR topic:network-security OR topic:recon) (language:Rust OR language:Go) pushed:>={active_date} stars:25..900'
