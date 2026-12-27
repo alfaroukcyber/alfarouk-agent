@@ -69,15 +69,14 @@ python -m alfarouk_agent serve-miniapp
 ```
 ثم افتح `http://127.0.0.1:8765/` في المتصفح (أو اضغط `F12` ثم وضع الآيفون لرؤية التصميم الحقيقي!).
 
-### رفعها مجاناً 24 ساعة عبر **GitHub Actions + Cloudflare Pages** (بدون بطاقة بنكية):
-1. أنشئ حساباً مجانياً في [Cloudflare](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Direct Upload** وأنشئ مشروعاً باسم مثل `alfarouk-vault` (ستحصل على رابط `https://alfarouk-vault.pages.dev`).
-2. أنشئ API Token من **My Profile → API Tokens** بصلاحية **Cloudflare Pages: Edit**، وانسخ `Account ID`.
-3. ارفع هذا المشروع إلى مستودع **خاص (Private)** على GitHub (تأكد أن `.env` غير مرفوع — محمي بـ `.gitignore`).
-4. في إعدادات المستودع على GitHub (`Settings → Secrets and variables → Actions`):
-   - **Secrets:** `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `GH_PAT` (اختياري), `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-   - **Variables:** `CF_PAGES_PROJECT` (مثلاً `alfarouk-vault`), `MINIAPP_URL` (مثلاً `https://alfarouk-vault.pages.dev`)
-5. احذف علامة `#` من سطري `schedule` في `.github/workflows/daily.yml` — وبس!
-   كل يوم الساعة 9 صباحاً سيبحث الوكيل عن 9 أدوات، يحدّث **مكتبة الفاروق** تلقائياً، ويرسل لك **رسالة ملخص واحدة فقط** فيها زر **`📚 فتح مكتبة الفاروق`**.
+### الاستضافة المجانية 24/7 عبر **GitHub Actions + GitHub Pages** (بدون Cloudflare وبدون بطاقة!):
+- الرابط المباشر للمكتبة: `https://alfaroukcyber.github.io/alfarouk-agent/`
+- فقط أضف **3 أسرار** في `Settings → Secrets and variables → Actions → Secrets`:
+  - `GEMINI_API_KEY`
+  - `TELEGRAM_BOT_TOKEN`
+  - `TELEGRAM_CHAT_ID`
+- المتغير `MINIAPP_URL` مضبوط تلقائياً على رابط GitHub Pages، والجدول اليومي مفعّل تلقائياً في [daily.yml](.github/workflows/daily.yml) (**الساعة 9:00 صباحاً بتوقيت السعودية/اليمن**).
+- ملف `.env` وقاعدة البيانات `data/` و `reports/` محجوبة 100% ولا تُرفع إلى GitHub أبداً.
 
 ## تنويه أمني مهم
 الفحص الثابت يكشف الإشارات المشبوهة، الاعتماديات الخارجية، وسكريبتات التثبيت/الصلاحيات بوضوح، لكنه **لا يضمن الأمان 100%** ولا يغني عن فحص يدوي أعمق أو تشغيل الملفات التنفيذية غير الموثوقة في بيئة معزولة (Sandbox / VM).
