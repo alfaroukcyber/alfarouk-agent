@@ -88,6 +88,13 @@ class TestCatalogAndSummary(unittest.TestCase):
             self.assertEqual(payload["total_items"], 1)
             self.assertEqual(payload["items"][0]["name"], "ARTEX")
 
+            # Verify merging preserves prior catalog entries even on an empty DB (cold cloud runner)
+            cfg.db_path = Path(tmp) / "fresh_empty.db"
+            out_path2, count2 = export_catalog(cfg)
+            self.assertEqual(count2, 1)
+            payload2 = json.loads(out_path2.read_text(encoding="utf-8"))
+            self.assertEqual(payload2["items"][0]["full_name"], "BaaRai/ARTEX")
+
         summary_html = format_daily_summary_html("وكيل الفاروق", [item], 88, 12, total_vault_count=42)
         self.assertIn("ARTEX", summary_html)
         self.assertIn("42", summary_html)
