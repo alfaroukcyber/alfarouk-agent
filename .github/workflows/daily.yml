@@ -1,31 +1,48 @@
-name: Alfarouk Agent Daily Digest
+name: Alfarouk Cyber Lab Daily & Pages
 
 on:
   workflow_dispatch:
-  # بعد إكمال الربط، احذف علامة # من السطرين بالأسفل لتفعيل التشغيل اليومي التلقائي (09:00 صباحاً UTC+3)
-  # schedule:
-  #   - cron: "0 6 * * *"
+  schedule:
+    # يومياً الساعة 09:00 صباحاً بتوقيت السعودية/اليمن (06:00 UTC)
+    - cron: "0 6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "miniapp/**"
+      - ".github/workflows/daily.yml"
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  run-agent:
+  run-and-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: github.event_name != 'push'
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
 
       - name: Install dependencies
+        if: github.event_name != 'push'
         run: pip install -r requirements.txt
 
       - name: Restore SQLite history cache
+        if: github.event_name != 'push'
         uses: actions/cache@v4
         with:
           path: data/
@@ -33,9 +50,19 @@ jobs:
           restore-keys: |
             alfarouk-db-
 
+      - name: Restore previous catalog snapshot
+        if: github.event_name != 'push'
+        uses: actions/cache@v4
+        with:
+          path: miniapp/catalog.json
+          key: alfarouk-catalog-${{ github.run_id }}
+          restore-keys: |
+            alfarouk-catalog-
+
       - name: Run Alfarouk Agent
+        if: github.event_name != 'push'
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -47,29 +74,17 @@ jobs:
           MINIAPP_URL: ${{ vars.MINIAPP_URL || '' }}
         run: python -m alfarouk_agent run
 
-      - name: Check Cloudflare Pages configuration
-        id: cf
-        env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
-        run: |
-          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ] && [ -n "$CF_PROJECT" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Deploy Alfarouk Vault Mini App to Cloudflare Pages
-        if: steps.cf.outputs.enabled == 'true'
-        uses: cloudflare/wrangler-action@v3
+      - name: Upload Pages artifact (Alfarouk Cyber Lab Mini App)
+        uses: actions/upload-pages-artifact@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy miniapp --project-name=${{ vars.CF_PAGES_PROJECT }}
+          path: miniapp
 
-      - name: Upload Markdown report and catalog artifacts
-        if: always()
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Upload Markdown report artifact
+        if: always() && github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
           name: alfarouk-outputs-${{ github.run_id }}
